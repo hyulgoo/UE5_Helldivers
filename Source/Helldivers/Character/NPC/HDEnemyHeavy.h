@@ -3,12 +3,12 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Character/NPC/HDEnemyShooter.h"
+#include "Character/NPC/HDCharacterNonPlayer.h"
 #include "HDEnemyHeavy.generated.h"
 
-// 중장갑형: 원거리형을 물려받아 느리게 다가와 길게 점사한다. 몸통은 주무기가 튕기고 머리(약점)·팔다리로 잡는다
+// 중장갑형: 플레이어에게 다가와 근접 공격한다. 몸통은 주무기가 튕기고 머리(약점)·팔다리로 잡는다
 UCLASS()
-class HELLDIVERS_API AHDEnemyHeavy : public AHDEnemyShooter
+class HELLDIVERS_API AHDEnemyHeavy : public AHDCharacterNonPlayer
 {
 	GENERATED_BODY()
 

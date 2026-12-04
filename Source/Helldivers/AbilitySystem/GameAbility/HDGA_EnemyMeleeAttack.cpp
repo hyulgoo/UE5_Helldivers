@@ -38,12 +38,14 @@ void UHDGA_EnemyMeleeAttack::ActivateAbility(const FGameplayAbilitySpecHandle Ha
     }
 
     // NULL_CHECK 는 return 만 해서 어빌리티가 끝나지 않으므로 직접 끝낸다
-    const AHDCharacterNonPlayer* Enemy = Cast<AHDCharacterNonPlayer>(ActorInfo->AvatarActor.Get());
+    AHDCharacterNonPlayer* Enemy = Cast<AHDCharacterNonPlayer>(ActorInfo->AvatarActor.Get());
     if (Enemy == nullptr)
     {
         EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
         return;
     }
+
+    Enemy->PlayAttackAnimation();
 
     UAbilityTask_WaitDelay* WaitWindupTask = UAbilityTask_WaitDelay::WaitDelay(this, Enemy->GetEnemyStats().AttackWindup);
     WaitWindupTask->OnFinish.AddDynamic(this, &UHDGA_EnemyMeleeAttack::OnWindupFinished);

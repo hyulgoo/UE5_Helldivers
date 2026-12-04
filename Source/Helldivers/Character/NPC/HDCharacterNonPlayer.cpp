@@ -1,6 +1,8 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "HDCharacterNonPlayer.h"
+#include "Animation/AnimInstance.h"
+#include "Animation/AnimSequence.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Component/HDAbilitySystemComponent.h"
@@ -38,6 +40,19 @@ void AHDCharacterNonPlayer::BeginPlay()
     Super::BeginPlay();
 
     SetAbilitySystemComponent(this, NPCAbilitySystemComponent);
+}
+
+void AHDCharacterNonPlayer::PlayAttackAnimation()
+{
+    CONDITION_CHECK_WITHOUT_LOG(AttackAnimations.IsEmpty() == false);
+
+    UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+    NULL_CHECK(AnimInstance);
+
+    constexpr float BlendInTime = 0.1f;
+    constexpr float BlendOutTime = 0.2f;
+    const int32 Index = FMath::RandRange(0, AttackAnimations.Num() - 1);
+    AnimInstance->PlaySlotAnimationAsDynamicMontage(AttackAnimations[Index], TEXT("DefaultSlot"), BlendInTime, BlendOutTime);
 }
 
 void AHDCharacterNonPlayer::SetDead()

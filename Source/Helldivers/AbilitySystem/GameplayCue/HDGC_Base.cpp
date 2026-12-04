@@ -2,14 +2,17 @@
 
 #include "HDGC_Base.h"
 #include "Kismet/GameplayStatics.h"
+#include "Engine/World.h"
+#include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
+#include "TimerManager.h"
 #include "Define/HDDefine.h"
 
 bool UHDGC_Base::OnExecute_Implementation(AActor* Target, const FGameplayCueParameters& Parameters) const
 {
     NULL_CHECK_WITH_RETURNTYPE(Target, false);
 
-    if (bUseNiagara)
+    if (bUseNiagara && IsNiagaraMissing() == false)
     {
         PlayNiagaraSystem(Target, Parameters);
     }
@@ -29,7 +32,20 @@ void UHDGC_Base::PlayNiagaraSystem(AActor* Target, const FGameplayCueParameters&
     CONDITION_CHECK_WITHOUT_LOG(NiagaraSystems.IsEmpty() == false);
 
     const int32 Index = FMath::RandRange(0, NiagaraSystems.Num() - 1);
-    UNiagaraFunctionLibrary::SpawnSystemAtLocation(Target, NiagaraSystems[Index], Parameters.Location, Parameters.Normal.Rotation(), FVector(ParticleScale));
+    // 나이아가라 시스템은 +Z 가 위라서 법선을 Z 축에 맞춘다
+    const FRotator Rotation = FRotationMatrix::MakeFromZ(Parameters.Normal).Rotator();
+    UNiagaraComponent* NiagaraComponent = UNiagaraFunctionLibrary::SpawnSystemAtLocation(Target, NiagaraSystems[Index], Parameters.Location, Rotation, FVector(NiagaraScale));
+    NULL_CHECK_WITHOUT_LOG(NiagaraComponent);
+    CONDITION_CHECK_WITHOUT_LOG(NiagaraDuration > 0.f);
+
+    FTimerHandle DeactivateTimerHandle;
+    Target->GetWorld()->GetTimerManager().SetTimer(DeactivateTimerHandle, FTimerDelegate::CreateWeakLambda(NiagaraComponent, [NiagaraComponent]() { NiagaraComponent->Deactivate(); }), NiagaraDuration, false);
+}
+
+bool UHDGC_Base::IsNiagaraMissing() const
+{
+    return NiagaraSystems.IsEmpty() == false
+        && NiagaraSystems.ContainsByPredicate([](const TObjectPtr<UNiagaraSystem>& System) { return System != nullptr; }) == false;
 }
 
 void UHDGC_Base::PlayParticleSystem(AActor* Target, const FGameplayCueParameters& Parameters) const

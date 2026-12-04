@@ -9,6 +9,7 @@
 #include "HDCharacterNonPlayer.generated.h"
 
 class AHDCharacterNonPlayer;
+class UAnimSequence;
 class USkeletalMeshComponent;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnHDEnemyDied, AHDCharacterNonPlayer*);
@@ -27,6 +28,9 @@ public:
     // 부위별 장갑 등급과 피해 배율. 투사체가 맞을 때 읽는다(HDArmor::ResolveHit)
     const FHDArmorProfile&                  GetArmorProfile() const { return ArmorProfile; }
 
+    // AttackAnimations 중 하나를 DefaultSlot 에 재생한다. 비어 있으면 아무것도 하지 않는다
+    void                                    PlayAttackAnimation();
+
 protected:
     virtual void                            BeginPlay() override final;
     virtual void                            SetDead() override final;
@@ -42,6 +46,10 @@ protected:
     // 기본: 장갑 0, 머리만 2배(생성자). 자식이 생성자에서 바꾼다
     UPROPERTY(EditDefaultsOnly, Category = "Enemy")
     FHDArmorProfile                         ArmorProfile;
+
+    // 타격 동작이 Stats.AttackWindup 에 오는 것을 넣는다
+    UPROPERTY(EditDefaultsOnly, Category = "Enemy")
+    TArray<TObjectPtr<UAnimSequence>>       AttackAnimations;
 
     UPROPERTY(VisibleAnywhere)
     TObjectPtr<USkeletalMeshComponent>      EnemyWeaponMesh;
