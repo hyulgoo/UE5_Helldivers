@@ -5,10 +5,13 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/KismetMathLibrary.h"
+#include "AbilitySystemComponent.h"
+#include "AbilitySystem/GameplayAbilityHelper.h"
 #include "Component/HDCombatComponent.h"
 #include "Component/HDMovementStateComponent.h"
 #include "Character/CharacterTypes/HDCharacterStateTypes.h"
 #include "Define/HDDefine.h"
+#include "Define/HDGameplayTag.h"
 #include "Define/HDSocketNames.h"
 
 void UHDAnimInstance::NativeInitializeAnimation()
@@ -58,6 +61,15 @@ void UHDAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
     {
         CharacterMovementState = MovementState->GetMovementState();
         CharacterStanceState = MovementState->GetStanceState();
+
+        // 급강하는 떨어지는 중으로 알리지 않는다. 점프·착지 상태를 거치지 않고 공중에서 바로 엎드림 동작으로 간다
+        const UAbilitySystemComponent* ASC = FGameplayAbilityHelper::GetAbilitySystemComponentFromActor(Owner);
+        if (ASC && ASC->HasMatchingGameplayTag(Tag_Character_State_Diving))
+        {
+            bIsFalling = false;
+            bIsJumping = false;
+        }
+
         SprintExitBlendTime = MovementState->IsLastSprintExitInstant() ? 0.f : DefaultSprintExitBlendTime;
         YawOffset = bIsLookingViewport ? DeltaRotation.Yaw : 0.f;
     }
