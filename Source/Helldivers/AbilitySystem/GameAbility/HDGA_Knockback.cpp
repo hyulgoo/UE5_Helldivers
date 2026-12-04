@@ -4,6 +4,15 @@
 #include "AbilitySystemComponent.h"
 #include "Interface/HDCharacterRagdollInterface.h"
 
+namespace HDGAKnockback
+{
+    // 래그돌 시작부터 일어나기까지의 상한(초)
+    constexpr double MaxRagdollSeconds  = 3.0;
+
+    // 멈춘 뒤 일어나기까지(초)
+    constexpr float RecoveryDelay       = 0.5f;
+}
+
 UHDGA_Knockback::UHDGA_Knockback(const FObjectInitializer& ObjectInitializer)
     : Super(ObjectInitializer)
 {
@@ -45,6 +54,7 @@ void UHDGA_Knockback::ActivateAbility(const FGameplayAbilitySpecHandle Handle, c
         const FVector Impulse = Direction * TriggerEventData->EventMagnitude;
 
         RagdollInterface->SetRagdoll(true, Impulse);
+        RagdollStartTime = GetWorld()->GetTimeSeconds();
 
         if(StateCheckTimerHandle.IsValid())
         {
@@ -57,10 +67,13 @@ void UHDGA_Knockback::ActivateAbility(const FGameplayAbilitySpecHandle Handle, c
 
 void UHDGA_Knockback::CheckCharacterRagdollState()
 {
+    using namespace HDGAKnockback;
+
     NULL_CHECK(RagdollInterface);
 
     const float Speed = RagdollInterface->GetRagdollPysicsLinearVelocity();
-    if (Speed < 5.f && bRecoveryFromRagdoll == false)
+    const bool bTimedOut = GetWorld()->GetTimeSeconds() - RagdollStartTime >= MaxRagdollSeconds - RecoveryDelay;
+    if ((Speed < 5.f || bTimedOut) && bRecoveryFromRagdoll == false)
     {
         bRecoveryFromRagdoll = true;
 
@@ -68,7 +81,7 @@ void UHDGA_Knockback::CheckCharacterRagdollState()
         const bool bIsDead = GetAbilitySystemComponentFromActorInfo()->HasMatchingGameplayTag(Tag_Character_Action_Dead);
         if (bIsDead == false)
         {
-            GetWorld()->GetTimerManager().SetTimer(RecoveryFromRagdollTimerHandle, this, &UHDGA_Knockback::RecoveryFromRagdoll, 0.5f, false);
+            GetWorld()->GetTimerManager().SetTimer(RecoveryFromRagdollTimerHandle, this, &UHDGA_Knockback::RecoveryFromRagdoll, RecoveryDelay, false);
         }
         else
         {

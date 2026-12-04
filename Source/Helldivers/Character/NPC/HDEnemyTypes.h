@@ -69,4 +69,8 @@ struct FHDEnemyStats
     // 탄 퍼짐 원뿔 반각(도)
     UPROPERTY(EditAnywhere, BlueprintReadOnly)
     float   AimSpreadDegrees    = 3.f;
+
+    // 포탑이 겨누는 높이(액터 위치 기준). 몸이 낮은 적은 내린다
+    UPROPERTY(EditAnywhere, BlueprintReadOnly)
+    float   TurretAimHeight     = 50.f;
 };

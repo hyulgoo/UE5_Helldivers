@@ -3,6 +3,7 @@
 #include "HDCharacterNonPlayer.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimSequence.h"
+#include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Component/HDAbilitySystemComponent.h"
@@ -25,6 +26,10 @@ AHDCharacterNonPlayer::AHDCharacterNonPlayer(const FObjectInitializer& ObjectIni
     CharacterMovementComponent->bOrientRotationToMovement = false;
     CharacterMovementComponent->bUseControllerDesiredRotation = true;
     CharacterMovementComponent->RotationRate = FRotator(0.f, 540.f, 0.f);
+
+    // Camera: 몸이 긴 적이 플레이어 뒤로 넘어오면 스프링암을 당기므로 카메라를 막지 않는다
+    GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+    GetMesh()->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 
     // Weapon: 메시는 자식이 정한다
     EnemyWeaponMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("EnemyWeaponMesh"));
@@ -51,8 +56,11 @@ void AHDCharacterNonPlayer::PlayAttackAnimation()
 
     constexpr float BlendInTime = 0.1f;
     constexpr float BlendOutTime = 0.2f;
+    constexpr float PlayRate = 1.f;
+    constexpr int32 LoopCount = 1;
+    constexpr float BlendOutTriggerTime = -1.f;
     const int32 Index = FMath::RandRange(0, AttackAnimations.Num() - 1);
-    AnimInstance->PlaySlotAnimationAsDynamicMontage(AttackAnimations[Index], TEXT("DefaultSlot"), BlendInTime, BlendOutTime);
+    AnimInstance->PlaySlotAnimationAsDynamicMontage(AttackAnimations[Index], TEXT("DefaultSlot"), BlendInTime, BlendOutTime, PlayRate, LoopCount, BlendOutTriggerTime, AttackAnimationStartTime);
 }
 
 void AHDCharacterNonPlayer::SetDead()

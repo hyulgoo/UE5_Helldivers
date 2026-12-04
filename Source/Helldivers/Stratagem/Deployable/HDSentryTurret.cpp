@@ -31,9 +31,6 @@ namespace HDSentryTurretPrivate
     const FVector BarrelRelativeLocation(0.f, 0.f, 32.5f / 0.5f);
     constexpr float BarrelPitch = 90.f;
 
-    // 적 캡슐 가운데쯤을 노린다
-    const FVector AimOffset(0.f, 0.f, 50.f);
-
     // 표적이 없을 때 다시 찾는 간격(초). 매 틱 모든 적을 돌며 선 검사하지 않게 한다
     constexpr float IdleSearchInterval = 0.2f;
 }
@@ -174,7 +171,7 @@ bool AHDSentryTurret::TryFire()
         Candidate.Location = Enemy->GetBodyLocation();
         Candidate.bAlive = Enemy->IsDead() == false;
 
-        const FVector AimPoint = bRagdoll ? Candidate.Location : Candidate.Location + AimOffset;
+        const FVector AimPoint = bRagdoll ? Candidate.Location : Candidate.Location + FVector(0.f, 0.f, Enemy->GetEnemyStats().TurretAimHeight);
         AimPoints.Add(AimPoint);
 
         // 죽었거나 사거리 밖이면 SelectTarget 이 어차피 뺀다. 선 검사는 남은 후보만 한다

@@ -27,6 +27,8 @@ private:
 	UPROPERTY()
 	TScriptInterface<IHDCharacterRagdollInterface>	RagdollInterface;
 	
+	// 래그돌을 시작한 월드 시각. 비탈에서 구르느라 멈추지 않아도 MaxRagdollSeconds 안에 일어난다
+	double											RagdollStartTime = 0.0;
 	bool											bRecoveryFromRagdoll = false;
 	FTimerHandle									StateCheckTimerHandle = FTimerHandle();
 	FTimerHandle									RecoveryFromRagdollTimerHandle = FTimerHandle();

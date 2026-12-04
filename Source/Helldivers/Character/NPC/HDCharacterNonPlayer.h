@@ -51,6 +51,10 @@ protected:
     UPROPERTY(EditDefaultsOnly, Category = "Enemy")
     TArray<TObjectPtr<UAnimSequence>>       AttackAnimations;
 
+    // AttackAnimations 를 재생하기 시작하는 위치(초). 긴 준비 동작을 건너뛴다
+    UPROPERTY(EditDefaultsOnly, Category = "Enemy")
+    float                                   AttackAnimationStartTime = 0.f;
+
     UPROPERTY(VisibleAnywhere)
     TObjectPtr<USkeletalMeshComponent>      EnemyWeaponMesh;
 
