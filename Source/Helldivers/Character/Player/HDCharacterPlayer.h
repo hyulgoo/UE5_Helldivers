@@ -62,6 +62,10 @@ public:
     virtual void                            Landed(const FHitResult& Hit) override;
 
 private:
+    // 엎드리기 GA(BPGA_Prone)를 켜고 true. 켜지지 않으면(막는 태그 등) 자세만 엎드림으로 바꾸고 false
+    bool                                    EnterProne(UAbilitySystemComponent& ASC);
+    // 재장전 GA 를 탄약을 채우지 않고 끝낸다. 남는 무기 몽타주와 코드 이벤트도 정리한다
+    void                                    CancelReload(UAbilitySystemComponent& ASC);
     // 급강하 값만큼 스태미나를 빼고 회복을 예약한다
     void                                    SpendDiveStamina(UAbilitySystemComponent& ASC, float CurrentStamina, float MaxStamina);
     void                                    StartDiveStaminaRegen();

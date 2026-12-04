@@ -491,12 +491,8 @@ void AHDCharacterPlayer::Dive()
     LaunchCharacter(LaunchVelocity, true, true);
     ASC->SetLooseGameplayTagCount(Tag_Character_State_Diving, 1);
 
-    // 엎드리기 GA(BPGA_Prone)가 켜지지 않으면(막는 태그 등) SetRagdoll(false) 처럼 자세만 바꾼다
-    const bool bProneByAbility = ASC->TryActivateAbilitiesByTag(FGameplayTagContainer(Tag_Trigger_Prone));
-    if (bProneByAbility == false)
-    {
-        SetCharacterStanceState(EHDCharacterStanceState::Prone, true);
-    }
+    CancelReload(*ASC);
+    const bool bProneByAbility = EnterProne(*ASC);
 
     // 엎드리기 GA 가 달리기 GA 를 끝낸 뒤에 뺀다(달리기 소모 GE 와 섞이지 않게)
     SpendDiveStamina(*ASC, CurrentStamina, MaxStamina);
@@ -504,6 +500,48 @@ void AHDCharacterPlayer::Dive()
     UE_LOG(LogTemp, Display, TEXT("[HDDive] launch velocity=(%.0f, %.0f, %.0f) prone=%s stamina=%.0f->%.0f"),
         LaunchVelocity.X, LaunchVelocity.Y, LaunchVelocity.Z, bProneByAbility ? TEXT("ga") : TEXT("forced"),
         CurrentStamina, ASC->GetNumericAttribute(UHDSpeedAttributeSet::GetCurrentStaminaAttribute()));
+}
+
+bool AHDCharacterPlayer::EnterProne(UAbilitySystemComponent& ASC)
+{
+    if (ASC.TryActivateAbilitiesByTag(FGameplayTagContainer(Tag_Trigger_Prone)))
+    {
+        return true;
+    }
+
+    SetCharacterStanceState(EHDCharacterStanceState::Prone, true);
+    return false;
+}
+
+void AHDCharacterPlayer::CancelReload(UAbilitySystemComponent& ASC)
+{
+    // 준 것은 BP 자식(BPGA_Reload)이라 클래스로 찾지 않고 활성 스펙에서 고른다. 취소가 목록을 바꿀 수 있어 핸들만 모은다
+    TArray<FGameplayAbilitySpecHandle> ReloadHandles;
+    for (const FGameplayAbilitySpec& Spec : ASC.GetActivatableAbilities())
+    {
+        if (Spec.IsActive() && Spec.Ability && Spec.Ability->IsA<UHDGA_Reload>())
+        {
+            ReloadHandles.Add(Spec.Handle);
+        }
+    }
+    CONDITION_CHECK_WITHOUT_LOG(ReloadHandles.IsEmpty() == false);
+
+    for (const FGameplayAbilitySpecHandle& ReloadHandle : ReloadHandles)
+    {
+        ASC.CancelAbilityHandle(ReloadHandle);
+    }
+
+    // 무기 몽타주는 GA 와 따로 돈다. 멈추지 않으면 총이 계속 재장전 동작을 하고 뒤늦은 Event.Reload 를 보낸다
+    GetWorldTimerManager().ClearTimer(CodeReloadEventTimerHandle);
+    const USkeletalMeshComponent* WeaponMesh = Combat->GetWeaponMesh();
+    UAnimInstance* WeaponAnimInstance = WeaponMesh ? WeaponMesh->GetAnimInstance() : nullptr;
+    if (WeaponAnimInstance)
+    {
+        constexpr float WeaponMontageBlendOutTime = 0.1f;
+        WeaponAnimInstance->Montage_Stop(WeaponMontageBlendOutTime, Combat->GetWeaponMontage());
+    }
+
+    UE_LOG(LogTemp, Display, TEXT("[HDDive] reload cancelled"));
 }
 
 void AHDCharacterPlayer::SpendDiveStamina(UAbilitySystemComponent& ASC, const float CurrentStamina, const float MaxStamina)
@@ -554,6 +592,13 @@ void AHDCharacterPlayer::Landed(const FHitResult& Hit)
     }
 
     ASC->SetLooseGameplayTagCount(Tag_Character_State_Diving, 0);
+
+    // 공중에서 엎드리기 키를 눌러 일어났어도 엎드려 떨어진다
+    if (MovementStateComp->GetStanceState() != EHDCharacterStanceState::Prone)
+    {
+        EnterProne(*ASC);
+    }
+
     UE_LOG(LogTemp, Display, TEXT("[HDDive] landed stance=%s"), HDCharacterPlayer::GetStanceName(MovementStateComp->GetStanceState()));
 }
 
