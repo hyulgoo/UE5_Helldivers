@@ -13,6 +13,7 @@
 #include "Mission/HDObjectiveFacility.h"
 #include "Weapon/WeaponTypes.h"
 #include "Weapon/HDArmorRules.h"
+#include "Weapon/HDExplosionRules.h"
 #include "Attribute/HDHealthAttributeSet.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -256,7 +257,8 @@ void AHDProjectileBase::ApplyExplode(UAbilitySystemComponent* SourceASC, const F
 		// 반경 0 에 거리 0 이면 0/0 이라 피해가 NaN 이 된다
 		if (bDeadEnemy == false && ExplodeDamageRange > 0.f && Distance <= ExplodeDamageRange)
 		{
-			const float Damage = ImpactDamage * (1.f - (Distance / ExplodeDamageRange));
+			const float PostureScale = HDExplosion::GetPostureDamageScale(TargetCharacter && TargetCharacter->IsInLowPosture(), Distance, ExplodeDamageRange);
+			const float Damage = ImpactDamage * (1.f - (Distance / ExplodeDamageRange)) * PostureScale;
 
             // 폭발은 몸통 장갑으로 판정한다. 도탄이면 피해 없이 아래 넉백만 간다
             const FHDHitResolution Resolution = HDArmor::ResolveExplosion(TargetEnemy ? TargetEnemy->GetArmorProfile() : FHDArmorProfile(), GetEffectiveArmorPenetration(), Damage);
@@ -280,6 +282,10 @@ void AHDProjectileBase::ApplyExplode(UAbilitySystemComponent* SourceASC, const F
                     BestOutcome = Resolution.Outcome;
                 }
                 bHitEnemy = true;
+            }
+            else if (TargetCharacter)
+            {
+                UE_LOG(LogTemp, Display, TEXT("[HDExplode] player distance=%.0f/%.0f posture=%.2f damage=%.1f"), Distance, ExplodeDamageRange, PostureScale, Resolution.Damage);
             }
 		}
 

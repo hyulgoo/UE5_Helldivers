@@ -55,6 +55,9 @@ public:
     // 치트 HDDive status 용: "stance=<Idle|Crouch|Prone> diving=<0|1> airborne=<0|1>"
     FString                                 GetDiveStatusText() const;
 
+    // 엎드렸거나 급강하 중
+    virtual bool                            IsInLowPosture() const override;
+
     // 급강하로 뜬 뒤의 착지면 Diving 태그를 내린다. 점프·헬포드 뒤 스폰의 착지에는 아무것도 하지 않는다
     virtual void                            Landed(const FHitResult& Hit) override;
 

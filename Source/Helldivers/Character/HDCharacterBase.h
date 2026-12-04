@@ -29,6 +29,9 @@ public:
     // pelvis 본 위치를, 그 밖에는 액터 위치를 돌려준다. 폭발 거리는 이 값으로 잰다
     FVector                                 GetBodyLocation() const;
 
+    // 폭발 피해를 덜 받는 낮은 자세인가(HDExplosion::GetPostureDamageScale)
+    virtual bool                            IsInLowPosture() const { return false; }
+
 protected:
     virtual UAbilitySystemComponent*        GetAbilitySystemComponent() const override final;
     void                                    SetAbilitySystemComponent(AActor* OwnerActor, UAbilitySystemComponent* ASC);

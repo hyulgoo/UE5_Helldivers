@@ -536,6 +536,13 @@ FString AHDCharacterPlayer::GetDiveStatusText() const
         GetCharacterMovement()->IsFalling() ? 1 : 0);
 }
 
+bool AHDCharacterPlayer::IsInLowPosture() const
+{
+    const UAbilitySystemComponent* ASC = GetAbilitySystemComponent();
+    const bool bDiving = ASC && ASC->HasMatchingGameplayTag(Tag_Character_State_Diving);
+    return bDiving || MovementStateComp->GetStanceState() == EHDCharacterStanceState::Prone;
+}
+
 void AHDCharacterPlayer::Landed(const FHitResult& Hit)
 {
     Super::Landed(Hit);
