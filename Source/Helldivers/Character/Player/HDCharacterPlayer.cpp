@@ -599,6 +599,8 @@ void AHDCharacterPlayer::Landed(const FHitResult& Hit)
         EnterProne(*ASC);
     }
 
+    FGameplayAbilityHelper::ExcuteGameplayCue(Tag_GameplayCue_Dive_Land, Hit.ImpactPoint, Hit.ImpactNormal, ASC);
+
     UE_LOG(LogTemp, Display, TEXT("[HDDive] landed stance=%s"), HDCharacterPlayer::GetStanceName(MovementStateComp->GetStanceState()));
 }
 

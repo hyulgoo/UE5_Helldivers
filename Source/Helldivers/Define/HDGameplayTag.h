@@ -90,3 +90,4 @@ UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tag_Regen_Stamina);
 // GameplayCue
 UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tag_GameplayCue_Explode_BombHeavy);
 UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tag_GameplayCue_Explode_BombLight);
+UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tag_GameplayCue_Dive_Land);

@@ -66,3 +66,4 @@ UE_DEFINE_GAMEPLAY_TAG(Tag_Cost_Stamina,                          "Cost.Stamina"
 UE_DEFINE_GAMEPLAY_TAG(Tag_Regen_Stamina,                         "Regen.Stamina");
 UE_DEFINE_GAMEPLAY_TAG(Tag_GameplayCue_Explode_BombHeavy,         "GameplayCue.Explode.Bomb_Heavy");
 UE_DEFINE_GAMEPLAY_TAG(Tag_GameplayCue_Explode_BombLight,         "GameplayCue.Explode.Bomb_Light");
+UE_DEFINE_GAMEPLAY_TAG(Tag_GameplayCue_Dive_Land,                 "GameplayCue.Dive.Land");

@@ -95,6 +95,7 @@ bool FHDGameplayTagTest::RunTest(const FString& Parameters)
         // GameplayCue
         &Tag_GameplayCue_Explode_BombHeavy,
         &Tag_GameplayCue_Explode_BombLight,
+        &Tag_GameplayCue_Dive_Land,
     };
 
     const UGameplayTagsManager& TagsManager = UGameplayTagsManager::Get();
