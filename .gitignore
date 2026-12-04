@@ -84,6 +84,17 @@ Content/Asset/CT_Components/Demos/*
 Content/Brushify/*
 Content/A_Surface_Footstep/*
 
+# 외부 에셋(Content/Asset, Fab·마켓플레이스 팩)은 저장소(공개)에 올리지 않는다. 팩은 Content/<팩 이름> 으로 풀리므로
+# Content 바로 아래는 막고, 저장소가 관리하는 폴더만 연다(새 관리 폴더를 만들면 여기에 더한다)
+/Content/*
+!/Content/Helldivers/
+!/Content/__ExternalActors__/
+/Content/__ExternalActors__/*
+!/Content/__ExternalActors__/Helldivers/
+!/Content/__ExternalObjects__/
+/Content/__ExternalObjects__/*
+!/Content/__ExternalObjects__/Helldivers/
+
 # ue-mcp 로컬 도구 (개발자별 설치물, 저장소에 올리지 않음)
 /node_modules/
 /package.json
