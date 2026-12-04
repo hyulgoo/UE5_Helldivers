@@ -483,7 +483,11 @@ void AHDCharacterPlayer::Dive()
 
     LastDiveTime = Now;
 
-    const FVector LaunchVelocity = HDDive::ComputeLaunchVelocity(GetVelocity(), GetActorForwardVector());
+    const float CurrentStamina = ASC->GetNumericAttribute(UHDSpeedAttributeSet::GetCurrentStaminaAttribute());
+    const float MaxStamina = ASC->GetNumericAttribute(UHDSpeedAttributeSet::GetMaxStaminaAttribute());
+    const float SpeedScale = HDDive::GetSpeedScale(CurrentStamina, MaxStamina);
+
+    const FVector LaunchVelocity = HDDive::ComputeLaunchVelocity(GetVelocity(), GetActorForwardVector(), SpeedScale);
     LaunchCharacter(LaunchVelocity, true, true);
     ASC->SetLooseGameplayTagCount(Tag_Character_State_Diving, 1);
 
@@ -494,8 +498,32 @@ void AHDCharacterPlayer::Dive()
         SetCharacterStanceState(EHDCharacterStanceState::Prone, true);
     }
 
-    UE_LOG(LogTemp, Display, TEXT("[HDDive] launch velocity=(%.0f, %.0f, %.0f) prone=%s"),
-        LaunchVelocity.X, LaunchVelocity.Y, LaunchVelocity.Z, bProneByAbility ? TEXT("ga") : TEXT("forced"));
+    // 엎드리기 GA 가 달리기 GA 를 끝낸 뒤에 뺀다(달리기 소모 GE 와 섞이지 않게)
+    SpendDiveStamina(*ASC, CurrentStamina, MaxStamina);
+
+    UE_LOG(LogTemp, Display, TEXT("[HDDive] launch velocity=(%.0f, %.0f, %.0f) prone=%s stamina=%.0f->%.0f"),
+        LaunchVelocity.X, LaunchVelocity.Y, LaunchVelocity.Z, bProneByAbility ? TEXT("ga") : TEXT("forced"),
+        CurrentStamina, ASC->GetNumericAttribute(UHDSpeedAttributeSet::GetCurrentStaminaAttribute()));
+}
+
+void AHDCharacterPlayer::SpendDiveStamina(UAbilitySystemComponent& ASC, const float CurrentStamina, const float MaxStamina)
+{
+    // PreAttributeChange 는 현재값만 0 으로 자르므로 자른 값을 기준값으로 넣는다
+    ASC.SetNumericAttributeBase(UHDSpeedAttributeSet::GetCurrentStaminaAttribute(), HDDive::GetStaminaAfterDive(CurrentStamina, MaxStamina));
+
+    // 회복은 달리기가 끝날 때만 시작하므로 서서 던졌을 때를 위해 따로 예약한다
+    GetWorldTimerManager().SetTimer(DiveStaminaRegenTimerHandle, this, &AHDCharacterPlayer::StartDiveStaminaRegen, HDDive::StaminaRegenDelay, false);
+}
+
+void AHDCharacterPlayer::StartDiveStaminaRegen()
+{
+    // 달리는 중이면 달리기가 끝날 때 기존 경로(UHDGA_MovementTrigger::EndAbility)가 시작한다
+    CONDITION_CHECK_WITHOUT_LOG(MovementStateComp->GetMovementState() != EHDCharacterMovementState::Sprint);
+
+    UAbilitySystemComponent* ASC = GetAbilitySystemComponent();
+    NULL_CHECK_WITHOUT_LOG(ASC);
+
+    FGameplayAbilityHelper::SendGameplayEventToSelf(Tag_Trigger_RegenStamina, ASC);
 }
 
 FString AHDCharacterPlayer::GetDiveStatusText() const

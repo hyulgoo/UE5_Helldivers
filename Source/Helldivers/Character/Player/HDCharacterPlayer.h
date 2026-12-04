@@ -58,6 +58,11 @@ public:
     // 급강하로 뜬 뒤의 착지면 Diving 태그를 내린다. 점프·헬포드 뒤 스폰의 착지에는 아무것도 하지 않는다
     virtual void                            Landed(const FHitResult& Hit) override;
 
+private:
+    // 급강하 값만큼 스태미나를 빼고 회복을 예약한다
+    void                                    SpendDiveStamina(UAbilitySystemComponent& ASC, float CurrentStamina, float MaxStamina);
+    void                                    StartDiveStaminaRegen();
+
 protected:
 	virtual void							SetDead() override final;
     virtual void							Tick(float DeltaTime) override final;
@@ -145,4 +150,5 @@ private:
     double                                  LastCodeFireEventTime = -1.0;
     // 직전 급강하 시각(월드 초). 첫 급강하가 대기에 걸리지 않게 먼 과거로 둔다
     double                                  LastDiveTime = -1000.0;
+    FTimerHandle                            DiveStaminaRegenTimerHandle;
 };
