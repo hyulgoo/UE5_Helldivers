@@ -1,5 +1,8 @@
 #pragma once
 
+#include "CoreMinimal.h"
+#include "HDCharacterStateTypes.generated.h"
+
 UENUM(BlueprintType)
 enum class EHDArmorType : uint8
 {

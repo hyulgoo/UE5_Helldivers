@@ -35,6 +35,7 @@
 *.xcodeproj
 *.xcworkspace
 *.sln
+*.slnx
 *.suo
 *.opensdf
 *.sdf
@@ -104,3 +105,4 @@ Content/A_Surface_Footstep/*
 /.claude/
 /.ue-mcp/
 /Plugins/UE_MCP_Bridge/
+/ue-mcp.local.yml

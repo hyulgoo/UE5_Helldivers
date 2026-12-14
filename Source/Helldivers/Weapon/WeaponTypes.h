@@ -1,5 +1,8 @@
 #pragma once
 
+#include "CoreMinimal.h"
+#include "WeaponTypes.generated.h"
+
 #define HITSCAN_TRACE_LENGTH 20000.f
 #define EXPECTED_IMPACT_POINT_TRACE_LENGTH 1000.f;
 
